@@ -1,12 +1,12 @@
--- =============================================================================
+-- ============================================================================
 -- FILE: lua/config/core/keymaps.lua
 -- Plugin-independent keymaps. Plugin keymaps are in their config files.
 -- Leader key is Space (set in globals.lua). Notation: <C-x>=Ctrl+x, n=normal
--- =============================================================================
+-- ============================================================================
 
 local kbd = vim.keymap.set
 
--- Editing ---------------------------------------------------------------------
+-- Editing --------------------------------------------------------------------
 
 -- Transfer MacOS kbd to Neovim
 kbd("n", "<C-s>", "<cmd>w<CR>", { silent = true }) -- `C-s` to save file
@@ -18,18 +18,28 @@ kbd("n", "<M-BS>", "db", { noremap = true }) -- `M-del` to del. word
 kbd("v", "<", "<gv", { desc = "Indent left  and reselect" })
 kbd("v", ">", ">gv", { desc = "Indent right and reselect" })
 
--- Clipboard -------------------------------------------------------------------
+--- Add empty lines before and after cursor line
+kbd("n", "gO", "<Cmd>call append(line('.') - 1, repeat([''], v:count1))<CR>", { desc = "Add trailing empty line(s)" })
+kbd("n", "go", "<Cmd>call append(line('.'),     repeat([''], v:count1))<CR>", { desc = "Add leading empty line(s)" })
+
+-- Clipboard ------------------------------------------------------------------
 
 kbd("n", "<leader>ym", function()
    local messages = vim.fn.execute("messages")
    vim.fn.setreg("+", messages)
 end, { desc = "[Y]ank [M]essages" })
 
-kbd("n", "<leader>yf", function() vim.fn.setreg("+", vim.fn.fnamemodify(vim.api.nvim_buf_get_name(0), ":t")) end, { desc = "[Y]ank [F]ile" })
+kbd("n", "<leader>yf", function()
+   local buf_name = vim.api.nvim_buf_get_name(0)
+   vim.fn.setreg("+", vim.fn.fnamemodify(buf_name, ":t"))
+end, { desc = "[Y]ank [F]ile" })
 
-kbd("n", "<leader>yp", function() vim.fn.setreg("+", vim.api.nvim_buf_get_name(0)) end, { desc = "[Y]ank [P]ath" })
+kbd("n", "<leader>yp", function()
+   local buf_name = vim.api.nvim_buf_get_name(0)
+   vim.fn.setreg("+", buf_name)
+end, { desc = "[Y]ank [P]ath" })
 
--- Navigation ------------------------------------------------------------------
+-- Navigation -----------------------------------------------------------------
 
 -- Move cursor by visual/display lines instead of actual lines
 -- Useful when text is softwrapped (eg. only visually wrapped)
