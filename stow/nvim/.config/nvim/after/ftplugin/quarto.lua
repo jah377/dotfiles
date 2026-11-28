@@ -6,6 +6,6 @@ local set = vim.opt_local
 -- because conform.nvim handles quarto via injected languages + prettier.
 vim.b.overlength_disabled = true -- See `autocmds.lua`
 set.spell = true
-set.shiftwidth = 2
+set.shiftwidth = 4
 
 require("config.filetype.markdown_folds").setup()
