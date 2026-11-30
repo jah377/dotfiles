@@ -17,6 +17,8 @@ end
 
 -- Editing --------------------------------------------------------------------
 
+vim.keymap.set({ "i", "v", "c" }, "<C-g>", "<Esc>")
+
 -- Use `M-del` to delete word (align with MacOS)
 vim.keymap.set({ "i", "c" }, "<M-BS>", "<C-w>", { noremap = true })
 vim.keymap.set("n", "<M-BS>", "db", { noremap = true })
