@@ -1,24 +1,7 @@
---- Set a keymap with a description.
--- DECISION: every keymap goes through this helper so each one carries a
--- description (shown by which-key and `:map`). vim.keymap.set already
--- defaults to noremap, so no remap option is passed.
--- @param mode string|table: Mode short-name(s), e.g. "n" or { "i", "c" }.
--- @param lhs string: Key sequence to map (e.g. "<leader>bn").
--- @param rhs string|function: Command string or Lua function to run.
--- @param desc string: Description shown by which-key and `:map`.
--- @param opts table|nil: Extra vim.keymap.set options (e.g. { expr = true }).
-local function map(mode, lhs, rhs, desc, opts)
-   assert(type(mode) == "string" or type(mode) == "table")
-   assert(type(lhs) == "string")
-   assert(type(rhs) == "string" or type(rhs) == "function")
-   assert(type(desc) == "string")
-   assert(type(opts) == "table" or not opts)
-   local keymap_opts = vim.tbl_extend("force", { desc = desc }, opts or {})
-   vim.keymap.set(mode, lhs, rhs, keymap_opts)
-end
-
---- Set a normal-mode keymap with a description. See `map`.
-local function nmap(lhs, rhs, desc, opts) map("n", lhs, rhs, desc, opts) end
+-- Helpers shared with lsp/keymaps.lua; see config/util/keymap_helpers.lua.
+local keymap_helpers = require("config.util.keymap_helpers")
+local map = keymap_helpers.map
+local nmap = keymap_helpers.nmap
 
 -- Editing --------------------------------------------------------------------
 
