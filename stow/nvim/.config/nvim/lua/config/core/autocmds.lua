@@ -111,39 +111,3 @@ autocmd("FileType", {
    group = "AutoCommentGroup",
    callback = function() vim.opt_local.formatoptions:remove({ "c", "r", "o" }) end,
 })
-
--- Highlight text beyond `vim.bo.textwidth`.
--- `matchadd()` creates window-local matches, so replacing the current window's
--- match avoids stale highlights when a buffer-local ftplugin changes textwidth.
-local function update_overlength_match()
-   if vim.w.overlength_match_id then
-      pcall(vim.fn.matchdelete, vim.w.overlength_match_id)
-      vim.w.overlength_match_id = nil
-   end
-
-   if vim.b.overlength_disabled then return end
-
-   local tw = vim.bo.textwidth
-   if tw <= 0 then return end
-
-   vim.api.nvim_set_hl(0, "OverLength", { fg = "#ff5555" })
-   vim.w.overlength_match_id = vim.fn.matchadd("OverLength", string.format("\\%%>%dv.\\+", tw))
-end
-
-augroup("OverLengthGroup", { clear = true })
-autocmd({ "BufWinEnter", "WinEnter", "FileType" }, {
-   desc = "Highlight text beyond textwidth",
-   group = "OverLengthGroup",
-   callback = function()
-      -- FileType can fire before after/ftplugin files finish; scheduling lets
-      -- filetype-specific textwidth overrides settle before the match is rebuilt.
-      vim.schedule(update_overlength_match)
-   end,
-})
-
-autocmd("OptionSet", {
-   desc = "Update overlength highlight when textwidth changes",
-   group = "OverLengthGroup",
-   pattern = "textwidth",
-   callback = update_overlength_match,
-})
