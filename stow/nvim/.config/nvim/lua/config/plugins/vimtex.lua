@@ -1,45 +1,30 @@
 -- =============================================================================
 -- FILE: lua/config/plugins/vimtex.lua
--- Comprehensive LaTeX plugin provides compilation, PDF viewing, highlighting
+-- LaTeX support: compilation, PDF viewing, and syntax highlighting.
 --
 -- PREREQUISITES:
---   - MacTeX: brew install --cask mactex
+--   - MacTeX: brew install --cask mactex (includes latexmk)
 --   - Skim PDF viewer: brew install --cask skim
 --
 -- DOCUMENTATION:
 --   > GitHub : https://github.com/lervag/vimtex
 --   > :help vimtex
---
 -- =============================================================================
 
 return {
    "lervag/vimtex",
-   lazy = false, -- default: VimTeX implemented as filetype plugin
-
-   -- 'init' runs BEFORE the plugin loads.
-   -- VimTeX reads global variables (vim.g.*) during initialization, so we
-   -- must set them here rather than in 'config'.
+   -- Must not lazy-load (see VimTeX's README)
+   lazy = false,
+   -- Must configure settings before plugin loads
    init = function()
-      -- Configure the PDF viewer for viewing compiled documents.
-      --
-      -- Why Skim instead of Preview or Zathura?
-      -- - Preview.app: Doesn't support SyncTeX (forward/inverse search)
-      -- - Zathura: Not available via Homebrew on macOS
-      -- - Skim: Free, supports SyncTeX, works well on macOS
-      --
-      -- SyncTeX enables:
-      -- - Forward search: Jump from source line to corresponding PDF position
-      -- - Inverse search: Cmd-click in PDF to jump to source line
+      -- PDF viewer. Skim supports SyncTeX, which links source lines and PDF
+      -- positions in both directions (forward search: source -> PDF; inverse
+      -- search: Cmd-click in PDF -> source). DECISION: Preview.app has no
+      -- SyncTeX support, and Zathura is not available via Homebrew on macOS.
       vim.g.vimtex_view_method = "skim"
 
-      -- Configure the LaTeX compiler.
-      --
-      -- latexmk is a Perl script that automates the LaTeX compilation process.
-      -- It automatically runs pdflatex, bibtex, etc. the correct number of
-      -- times to resolve all references and citations.
-      --
-      -- latexmk is included with MacTeX, so no additional installation needed
-      -- once you've run: brew install --cask mactex
-      vim.g.vimtext_compiler_method = "latexmk"
+      -- latexmk reruns pdflatex, bibtex, etc. as many times as needed to
+      -- resolve references and citations.
+      vim.g.vimtex_compiler_method = "latexmk"
    end,
 }
