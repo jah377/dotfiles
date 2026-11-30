@@ -1,31 +1,46 @@
--- =============================================================================
+-- ============================================================================
 -- FILE: lua/config/lazy.lua
--- Bootstraps lazy.nvim plugin manager. Specs live in lua/config/plugins/;
--- nested dirs (notebook/, notes/, lsp/) are named imports. custom/ is
--- require-only and must not be imported.
+-- Bootstraps the lazy.nvim plugin manager and imports plugin specs from
+-- lua/config/plugins/. Nested dirs (notebook/, notes/, lsp/) are named
+-- imports; custom/ is require-only and must not be imported.
 --
--- Commands:
---  > :Lazy (UI), S=sync, U=update, X=clean
--- Documentation:
---  > lazy.nvim Github : https://github.com/folke/lazy.nvim
--- =============================================================================
+-- COMMANDS:
+--   > :Lazy : plugin UI (S=sync, U=update, X=clean)
+--
+-- DOCUMENTATION:
+--   > GitHub : https://github.com/folke/lazy.nvim
+--
+-- ============================================================================
 
--- Bootstrap: auto-install lazy.nvim if missing
-local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not (vim.uv or vim.loop).fs_stat(lazypath) then
-   local lazyrepo = "https://github.com/folke/lazy.nvim.git"
-   local out = vim.fn.system({ "git", "clone", "--filter=blob:none", "--branch=stable", lazyrepo, lazypath })
-   if vim.v.shell_error ~= 0 then
+-- Bootstrap: clone lazy.nvim if missing. Exits Neovim on failure, since no
+-- plugin config can load without the manager.
+-- DECISION: vim.uv with no vim.loop fallback; this config already requires
+-- Neovim >= 0.12 (built-in treesitter, vim.lsp.config).
+-- DECISION: vim.system():wait() returns the exit code and stderr together,
+-- instead of reading the global vim.v.shell_error after vim.fn.system().
+local lazy_path = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
+if not vim.uv.fs_stat(lazy_path) then
+   local lazy_repo = "https://github.com/folke/lazy.nvim.git"
+   local clone_cmd = {
+      "git",
+      "clone",
+      "--filter=blob:none",
+      "--branch=stable",
+      lazy_repo,
+      lazy_path,
+   }
+   local result = vim.system(clone_cmd, { text = true }):wait()
+   if result.code ~= 0 then
       vim.api.nvim_echo({
          { "Failed to clone lazy.nvim:\n", "ErrorMsg" },
-         { out, "WarningMsg" },
+         { result.stderr, "WarningMsg" },
          { "\nPress any key to exit..." },
       }, true, {})
       vim.fn.getchar()
       os.exit(1)
    end
 end
-vim.opt.rtp:prepend(lazypath)
+vim.opt.runtimepath:prepend(lazy_path)
 
 require("lazy").setup({
    spec = {
