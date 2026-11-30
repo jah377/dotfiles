@@ -1,9 +1,3 @@
--- =============================================================================
--- FILE: lua/config/core/options.lua
--- Neovim editor options (vim.opt). Filetype overrides: after/ftplugin/
--- Docs: :help options, :help <option>
--- =============================================================================
-
 local opt = vim.opt
 
 -- Misc ------------------------------------------------------------------------
