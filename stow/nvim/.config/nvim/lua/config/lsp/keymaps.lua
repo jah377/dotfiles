@@ -88,7 +88,7 @@ local function set_lsp_keymaps(bufnr)
    -- Quickfix navigation keymaps are defined in core/keymaps.lua
    lsp_map("n", "<leader>lq", vim.diagnostic.setqflist, "Quickfix List")
    lsp_map("n", "<leader>lT", function()
-      local is_enabled = vim.diagnostic.isn_enabled()
+      local is_enabled = vim.diagnostic.is_enabled()
       vim.diagnostic.enable(not is_enabled)
    end, "Toggle Diagnostics")
    lsp_map("n", "[d", function() vim.diagnostic.jump({ count = -1 }) end, "Previous Diagnostic")
