@@ -29,13 +29,6 @@ local leader_groups = {
    { "<leader>o", group = "obsidian" }, -- plugins/notes/obsidian.lua
 }
 
--- Keymaps ---------------------------------------------------------------------
-
---- Show only buffer-local keymaps, e.g. those set by a filetype plugin or LSP.
--- DECISION: which-key is required at call time, not at the top of the file, so
--- loading this spec does not load the plugin before its VeryLazy event.
-local function show_buffer_keymaps() require("which-key").show({ global = false }) end
-
 -- Spec ------------------------------------------------------------------------
 
 return {
@@ -62,7 +55,15 @@ return {
          },
       },
       keys = {
-         { "<leader>?", show_buffer_keymaps, desc = "Show buffer keymaps" },
+         -- Show only buffer-local keymaps, e.g. those set by a filetype plugin
+         -- or LSP. DECISION: which-key is required inside the function, not at
+         -- the top of the file, so reading this spec does not load the plugin
+         -- before its VeryLazy event.
+         {
+            "<leader>?",
+            function() require("which-key").show({ global = false }) end,
+            desc = "Show buffer keymaps",
+         },
       },
    },
 }
