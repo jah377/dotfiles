@@ -36,85 +36,70 @@ return {
          "williamboman/mason.nvim",
       },
 
-      config = function()
-         local conform = require("conform")
-
-         conform.setup({
-            formatters_by_ft = {
-               lua = {
-                  "stylua", -- standard Lua formatter
-               },
-
-               python = {
-                  "isort", -- First: organize imports alphabetically
-                  "ruff_fix", -- Second: auto-fix linting issues
-                  "ruff_format", -- Third: format the code (like Black)
-               },
-
-               markdown = {
-                  "prettierd", -- Daemon version - faster for repeated formatting
-                  "prettier", -- Regular version - fallback if daemon isn't running
-                  stop_after_first = true, -- Only run one (the first that works)
-               },
-
-               quarto = {
-                  -- injected: formats embedded code blocks by language via treesitter.
-                  -- Extracts {python} blocks, runs ruff_fix/ruff_format/isort on them,
-                  -- then writes the result back. Reuses the python formatter chain.
-                  "injected",
-                  -- prettierd/prettier: formats the surrounding markdown structure.
-                  -- Both listed so prettierd runs when the daemon is up; prettier
-                  -- runs as fallback. Output is idempotent so running both is harmless.
-                  "prettierd",
-                  "prettier",
-               },
-
-               yaml = {
-                  "yamlfmt",
-               },
+      opts = {
+         formatters_by_ft = {
+            lua = {
+               "stylua", -- standard Lua formatter
             },
 
-            -- Prettier does not infer a parser for .qmd; teach both formatters to
-            -- treat Quarto files as markdown.
-            formatters = {
-               prettier = {
-                  options = {
-                     ext_parsers = { qmd = "markdown" },
-                     ft_parsers = { quarto = "markdown" },
-                  },
-               },
-               prettierd = {
-                  prepend_args = function(_, ctx)
-                     local ext = vim.fn.fnamemodify(ctx.filename, ":e")
-                     if ext == "qmd" then return { "--parser=markdown" } end
-                  end,
-               },
+            python = {
+               "isort", -- First: organize imports alphabetically
+               "ruff_fix", -- Second: auto-fix linting issues
+               "ruff_format", -- Third: format the code (like Black)
             },
 
-            -- Default options that apply to all formatters
-            default_format_opts = {
-               -- If no formatter is configured for a file type, try LSP formatting
-               -- as a fallback. This provides reasonable behavior for any file type.
-               lsp_format = "fallback",
+            markdown = {
+               "prettierd", -- Daemon version - faster for repeated formatting
+               "prettier", -- Regular version - fallback if daemon isn't running
+               stop_after_first = true, -- Only run one (the first that works)
             },
 
-            format_on_save = function(bufnr)
-               if vim.b[bufnr].disable_autoformat then return end
+            quarto = {
+               -- injected: formats embedded code blocks by language via treesitter.
+               -- Extracts {python} blocks, runs ruff_fix/ruff_format/isort on them,
+               -- then writes the result back. Reuses the python formatter chain.
+               "injected",
+               -- prettierd/prettier: formats the surrounding markdown structure.
+               -- Both listed so prettierd runs when the daemon is up; prettier
+               -- runs as fallback. Output is idempotent so running both is harmless.
+               "prettierd",
+               "prettier",
+            },
 
-               -- Maximum time to wait for formatting before giving up (in ms).
-               -- Some formatters are slow on large files; this prevents hanging.
-               return {
-                  timeout_ms = 3000,
-               }
-            end,
+            yaml = {
+               "yamlfmt",
+            },
+         },
 
-            -- Show a notification when formatting fails
-            notify_on_error = true,
+         -- Prettier does not infer a parser for .qmd; teach both formatters to
+         -- treat Quarto files as markdown.
+         formatters = {
+            prettier = {
+               options = {
+                  ext_parsers = { qmd = "markdown" },
+                  ft_parsers = { quarto = "markdown" },
+               },
+            },
+            prettierd = {
+               prepend_args = function(_, ctx)
+                  local ext = vim.fn.fnamemodify(ctx.filename, ":e")
+                  if ext == "qmd" then return { "--parser=markdown" } end
+               end,
+            },
+         },
 
-            -- Show a notification when no formatters are available for a file type
-            -- Helps debug why formatting isn't working
-            notify_no_formatters = true,
-         })
-      end,
+         -- Default options that apply to all formatters
+         default_format_opts = {
+            -- If no formatter is configured for a file type, try LSP formatting
+            -- as a fallback. This provides reasonable behavior for any file type.
+            lsp_format = "fallback",
+         },
+
+         -- Maximum time to wait for formatting before giving up (in ms).
+         -- Some formatters are slow on large files; this prevents hanging.
+         format_on_save = {
+            timeout_ms = 3000,
+         },
+      },
    },
 }
