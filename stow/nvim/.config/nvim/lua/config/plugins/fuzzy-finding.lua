@@ -1,5 +1,5 @@
 -- =============================================================================
--- FILE: lua/config/plugins/fuzzy_finding.lua
+-- FILE: lua/config/plugins/fuzzy-finding.lua
 -- Fuzzy finder and file search.
 --
 -- telescope.nvim and fff.nvim are declared as independent specs so that
@@ -26,21 +26,24 @@ local telescope_spec = {
    },
    event = "VimEnter",
    config = function()
-      require("telescope").setup({
-         extensions = { ["ui-select"] = { require("telescope.themes").get_dropdown() } },
+      local telescope = require("telescope")
+      local themes = require("telescope.themes")
+      local actions = require("telescope.actions")
+      local builtin = require("telescope.builtin")
+
+      telescope.setup({
+         extensions = {
+            ["ui-select"] = { themes.get_dropdown() },
+         },
       })
 
-      pcall(require("telescope").load_extension, "fzf")
-      pcall(require("telescope").load_extension, "ui-select")
-      pcall(require("telescope").load_extension, "heading")
+      pcall(telescope.load_extension, "fzf")
+      pcall(telescope.load_extension, "ui-select")
+      pcall(telescope.load_extension, "heading")
 
-      local builtin = require("telescope.builtin")
-      local keymap = vim.keymap
-
-      -- Helper: wraps a picker so <CR> opens in a vertical split
+      -- Wraps a picker so <CR> opens the selection in a vertical split
       local function open_vertical(picker_fn)
          return function()
-            local actions = require("telescope.actions")
             picker_fn({
                attach_mappings = function(_, map)
                   map("i", "<CR>", actions.select_vertical)
@@ -51,17 +54,41 @@ local telescope_spec = {
          end
       end
 
-      keymap.set("n", "<leader>fh", open_vertical(builtin.help_tags), { desc = "Find Help" })
-      keymap.set("n", "<leader>fm", open_vertical(builtin.man_pages), { desc = "Find Man-Pages" })
-      keymap.set("n", "<leader>fk", builtin.keymaps, { desc = "Find Keymaps" })
-      keymap.set("n", "<leader>fd", builtin.diagnostics, { desc = "Find Diagnostics" })
-      keymap.set("n", "<leader>fb", builtin.buffers, { desc = "Find Buffers" })
-      keymap.set("n", "<leader>ft", builtin.treesitter, { desc = "Find Treesitter Objects" })
-      keymap.set("n", "<leader>fr", builtin.resume, { desc = "Resume Search" })
-      keymap.set("n", "<leader>fz", builtin.current_buffer_fuzzy_find, { desc = "Fuzzy Find in Buffer" })
-      keymap.set("n", "<space>fL", function() builtin.find_files({ cwd = vim.fs.joinpath(vim.fn.stdpath("data"), "lazy") }) end, { desc = "Find Lazy Plugin Files" })
-      keymap.set("n", "<leader>fF", function() builtin.find_files({ no_ignore = true, hidden = true }) end, { desc = "Find All Files (incl. ignored)" })
-      keymap.set("n", "<leader>mh", "<cmd>Telescope heading<CR>", { desc = "[M]arkdown [H]eadings" })
+      local function find_lazy_plugin_files()
+         local lazy_dir = vim.fs.joinpath(vim.fn.stdpath("data"), "lazy")
+         builtin.find_files({ cwd = lazy_dir })
+      end
+
+      local function find_all_files() builtin.find_files({ no_ignore = true, hidden = true }) end
+
+      local map = vim.keymap.set
+      map("n", "<leader>fh", open_vertical(builtin.help_tags), {
+         desc = "Find Help",
+      })
+      map("n", "<leader>fm", open_vertical(builtin.man_pages), {
+         desc = "Find Man-Pages",
+      })
+      map("n", "<leader>fk", builtin.keymaps, { desc = "Find Keymaps" })
+      map("n", "<leader>fd", builtin.diagnostics, {
+         desc = "Find Diagnostics",
+      })
+      map("n", "<leader>fb", builtin.buffers, { desc = "Find Buffers" })
+      map("n", "<leader>ft", builtin.treesitter, {
+         desc = "Find Treesitter Objects",
+      })
+      map("n", "<leader>fr", builtin.resume, { desc = "Resume Search" })
+      map("n", "<leader>fz", builtin.current_buffer_fuzzy_find, {
+         desc = "Fuzzy Find in Buffer",
+      })
+      map("n", "<leader>fL", find_lazy_plugin_files, {
+         desc = "Find Lazy Plugin Files",
+      })
+      map("n", "<leader>fF", find_all_files, {
+         desc = "Find All Files (incl. ignored)",
+      })
+      map("n", "<leader>mh", "<cmd>Telescope heading<CR>", {
+         desc = "[M]arkdown [H]eadings",
+      })
    end,
 }
 
@@ -80,11 +107,17 @@ local fff_spec = {
       local fff = require("fff")
       fff.setup(opts)
 
-      local keymap = vim.keymap
-      keymap.set("n", "<leader>ff", fff.find_files, { desc = "FFFind files" })
-      keymap.set("n", "<leader>fc", function() fff.find_files_in_dir("~/dotfiles") end, { desc = "FFFind Config Files" })
-      keymap.set("n", "<leader>fg", fff.live_grep, { desc = "FFFind live grep" })
-      keymap.set("n", "<leader>fw", function() fff.live_grep({ query = vim.fn.expand("<cword>") }) end, { desc = "FFFind current word" })
+      local function find_dotfiles() fff.find_files_in_dir("~/dotfiles") end
+
+      local function grep_current_word() fff.live_grep({ query = vim.fn.expand("<cword>") }) end
+
+      local map = vim.keymap.set
+      map("n", "<leader>ff", fff.find_files, { desc = "FFFind files" })
+      map("n", "<leader>fc", find_dotfiles, { desc = "FFFind Config Files" })
+      map("n", "<leader>fg", fff.live_grep, { desc = "FFFind live grep" })
+      map("n", "<leader>fw", grep_current_word, {
+         desc = "FFFind current word",
+      })
    end,
 }
 
