@@ -2,6 +2,10 @@
 title: "Molten + Quarto Setup Verification"
 ---
 
+![Test Markdown Badge](https://img.shields.io/badge/claude-%23D97757.svg?style=for-the-badge&logo=claude&logoColor=white)
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/langchain-ai/langchain-academy/blob/main/module-1/agent-memory.ipynb)
+[![Open in LangChain Academy](https://cdn.prod.website-files.com/65b8cd72835ceeacd4449a53/66e9eba12c7b7688aa3dbb5e_LCA-badge-green.svg)](https://academy.langchain.com/courses/take/intro-to-langgraph/lessons/58239417-lesson-7-agent-with-memory)
+
 # Setup Verification
 
 This notebook verifies that molten-nvim, quarto-nvim, otter.nvim, and
@@ -78,7 +82,19 @@ below this paragraph.
 
 ![Test placeholder image](test_image.png)
 
-## 5. DataFrame Output
+## 5. Remote Images and Badges
+
+Verifies image.nvim downloads and renders a non-badge remote image. The Python
+logo should appear inline below this paragraph.
+
+The shields.io badges at the top of this document should NOT render as images
+and should raise no ImageMagick errors (`improper image header`, `unable to
+read font`). They are skipped by the URL filter in
+`lua/config/plugins/notes/image.lua`.
+
+![Python logo](https://www.python.org/static/img/python-logo.png)
+
+## 6. DataFrame Output
 
 Verifies pandas tabular output renders correctly.
 
@@ -95,7 +111,7 @@ df = pd.DataFrame(
 df
 ```
 
-## 6. LSP Check
+## 7. LSP Check
 
 Place the cursor inside this cell and trigger completion (via nvim-cmp).
 pyright should offer completions for `pd.DataFrame` attributes, confirming
@@ -110,7 +126,7 @@ df = pd.DataFrame({"x": [1, 2, 3]})
 df.describe()
 ```
 
-## 7. Format-on-Save Check
+## 8. Format-on-Save Check
 
 Save this file (`<C-s>`) — the injected formatter should reformat the Python
 below to PEP 8 style (ruff_format + isort). Verify that `import os` moves
@@ -122,7 +138,7 @@ y = x * 3
 print(y)
 ```
 
-## 8. Error Messages
+## 9. Error Messages
 
 ```{python}
 def recurse(n):

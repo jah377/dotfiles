@@ -12,7 +12,7 @@
 --   - Needs ImageMagick CLI (`brew install imagemagick`) for magick_cli
 --   - Image links are note-relative (from img-clip paste); no custom
 --     resolve_image_path hook
---   - Remote images disabled: badge SVGs break ImageMagick identify
+--   - Remote badge URLs skipped: badge SVGs break ImageMagick identify
 --   - Run :ImageReport to verify image setup
 --
 -- KEYMAPS (markdown / quarto):
@@ -24,6 +24,10 @@
 -- =============================================================================
 
 local doc_filetypes = { "markdown", "quarto" }
+
+-- Badges are SVG; image.nvim saves every download as .png, so ImageMagick
+-- fails on them. Plain-text match, not Lua patterns.
+local skip_url_snippets = { "shields.io", "badge", ".svg" }
 
 return {
    "3rd/image.nvim",
@@ -53,10 +57,6 @@ return {
             floating_windows = false, -- show in document
             only_render_image_at_cursor = false, -- always display image
             clear_in_insert_mode = false, -- always display image
-            -- Remote images are mostly SVG badges (shields.io) that image.nvim
-            -- saves as .png, so ImageMagick fails on them. resolve_image_path
-            -- never sees remote URLs, so there is no per-URL filter.
-            download_remote_images = false,
          },
          -- Disable unused document integrations so toggle re-setup stays cheap
          neorg = { enabled = false },
@@ -72,6 +72,18 @@ return {
    config = function(_, opts)
       local image = require("image")
       image.setup(opts)
+
+      -- Integrations call from_url on this same table at render time, so the
+      -- wrapper filters every remote download. callback(nil) = no image.
+      -- shortcut: relies on image.nvim routing downloads through api.from_url;
+      -- replace if image.nvim adds a URL filter option.
+      local from_url = image.from_url
+      image.from_url = function(url, options, callback)
+         for _, snippet in ipairs(skip_url_snippets) do
+            if url:find(snippet, 1, true) then return callback(nil) end
+         end
+         return from_url(url, options, callback)
+      end
 
       local function toggle_cursor_only()
          local md = opts.integrations.markdown
