@@ -12,6 +12,7 @@
 --   - Needs ImageMagick CLI (`brew install imagemagick`) for magick_cli
 --   - Image links are note-relative (from img-clip paste); no custom
 --     resolve_image_path hook
+--   - Remote images disabled: badge SVGs break ImageMagick identify
 --   - Run :ImageReport to verify image setup
 --
 -- KEYMAPS (markdown / quarto):
@@ -22,29 +23,40 @@
 --
 -- =============================================================================
 
+local doc_filetypes = { "markdown", "quarto" }
+
 return {
    "3rd/image.nvim",
 
-   -- build=false skips luarocks/magick rock; magick_cli uses system ImageMagick.
+   -- build=false skips luarocks/magick rock; magick_cli uses system
+   -- ImageMagick.
    build = false,
 
-   ft = { "quarto", "markdown" },
+   ft = doc_filetypes,
 
    opts = {
       backend = "kitty",
       max_height_window_percentage = 50,
       max_width_window_percentage = 50,
-      window_overlap_clear_enabled = true, -- to prevent image + telescope/oil overlap
+      -- Prevent image + telescope/oil overlap
+      window_overlap_clear_enabled = true,
       tmux_show_only_in_active_window = true,
+      -- Clear on FocusLost, restore on FocusGained; stops stale overlays on
+      -- pane switch. Needs tmux focus-events on.
+      editor_only_render_when_focused = true,
 
       integrations = {
          markdown = {
             enabled = true,
-            filetypes = { "markdown", "quarto" },
+            filetypes = doc_filetypes,
             -- Want to see image while taking notes
             floating_windows = false, -- show in document
             only_render_image_at_cursor = false, -- always display image
             clear_in_insert_mode = false, -- always display image
+            -- Remote images are mostly SVG badges (shields.io) that image.nvim
+            -- saves as .png, so ImageMagick fails on them. resolve_image_path
+            -- never sees remote URLs, so there is no per-URL filter.
+            download_remote_images = false,
          },
          -- Disable unused document integrations so toggle re-setup stays cheap
          neorg = { enabled = false },
@@ -58,44 +70,27 @@ return {
    },
 
    config = function(_, opts)
-      require("image").setup(opts)
-
-      -- Re-setup required: integration options are copied into an internal ctx.
-      local function refresh_images()
-         local image = require("image")
-         image.clear()
-         image.setup(opts)
-      end
+      local image = require("image")
+      image.setup(opts)
 
       local function toggle_cursor_only()
          local md = opts.integrations.markdown
          md.only_render_image_at_cursor = not md.only_render_image_at_cursor
-         refresh_images()
-         vim.notify(md.only_render_image_at_cursor and "Images: cursor only" or "Images: all in view", vim.log.levels.INFO)
+         -- Re-setup required: setup deep-copies integration options into an
+         -- internal ctx.
+         image.clear()
+         image.setup(opts)
+         local msg = "Images: all in view"
+         if md.only_render_image_at_cursor then msg = "Images: cursor only" end
+         vim.notify(msg, vim.log.levels.INFO)
       end
 
-      require("config.plugins.custom.lazy_ft").on_filetypes("image-toggle-keymap", { "markdown", "quarto" }, function(bufnr)
+      local lazy_ft = require("config.plugins.custom.lazy_ft")
+      lazy_ft.on_filetypes("image-toggle-keymap", doc_filetypes, function(bufnr)
          vim.keymap.set("n", "<leader>it", toggle_cursor_only, {
             buffer = bufnr,
             desc = "[I]mage preview [T]oggle",
          })
       end)
-
-      -- Clear images when pane loses focus; re-render when it regains focus. Prevents stale image overlays from
-      -- persisting across tmux pane/window switches.
-      local image_focus_group = vim.api.nvim_create_augroup("image-focus", { clear = true })
-
-      vim.api.nvim_create_autocmd("FocusLost", {
-         group = image_focus_group,
-         callback = function() require("image").clear() end,
-      })
-
-      vim.api.nvim_create_autocmd("FocusGained", {
-         group = image_focus_group,
-         callback = function()
-            local ft = vim.bo.filetype
-            if ft == "markdown" or ft == "quarto" then refresh_images() end
-         end,
-      })
    end,
 }
