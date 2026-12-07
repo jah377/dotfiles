@@ -27,16 +27,18 @@ return {
       require("mini.cursorword").setup()
       require("mini.icons").setup()
       require("mini.pairs").setup()
-
       require("mini.surround").setup()
 
-      require("mini.indentscope").setup({
+      -- Configure indention visualization
+      local indentscope = require("mini.indentscope")
+      indentscope.setup({
          -- Disable animation (instant display)
-         draw = { animation = require("mini.indentscope").gen_animation.none() },
-         options = { border = "both", indent_at_cursor = true, try_as_border = true },
+         draw = { animation = indentscope.gen_animation.none() },
+         options = { try_as_border = true },
          symbol = "|",
       })
 
+      -- Configure highlighting patterns
       local hipatterns = require("mini.hipatterns")
       vim.api.nvim_set_hl(0, "MiniHipatternsAssumptions", { fg = "#ffffff", bg = "#9d7cd8", bold = true })
       hipatterns.setup({
@@ -50,13 +52,15 @@ return {
          },
       })
 
-      require("mini.trailspace").setup()
+      -- Configure trailspace cleanup
+      local trailspace = require("mini.trailspace")
+      trailspace.setup()
       vim.api.nvim_create_autocmd("BufWritePre", {
          desc = "Trim trailing whitespace on save",
          group = vim.api.nvim_create_augroup("MiniTrailspaceTrim", { clear = true }),
          callback = function()
-            require("mini.trailspace").trim()
-            require("mini.trailspace").trim_last_lines()
+            trailspace.trim()
+            trailspace.trim_last_lines()
          end,
       })
    end,
