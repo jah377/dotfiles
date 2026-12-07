@@ -32,8 +32,8 @@
 --   [c  - Jump to previous class start
 --
 -- SWAPPING:
---   <leader>a  - Swap current parameter with next
---   <leader>A  - Swap current parameter with previous
+--   <leader>ca  - Swap current parameter with next
+--   <leader>cA  - Swap current parameter with previous
 --
 -- SEE ALSO:
 --   Additional documentation in docs/how_to_use_treesitter_text_objects.md
@@ -113,28 +113,32 @@ return {
       -- =========================================================================
       -- NAVIGATION (move between text objects)
       -- =========================================================================
-      -- Jump to the start/end of functions, classes, parameters
-      local modes = { "n", "x", "o" }
+      -- Jump to the start/end of functions, classes, parameters.
+      -- DECISION: same shape as sel() above; each keymap stays on its own line
+      -- so a key like "]m" can still be found with grep.
+      local function nav(keys, goto_fn, query, desc)
+         vim.keymap.set({ "n", "x", "o" }, keys, function() goto_fn(query, "textobjects") end, { desc = desc })
+      end
 
       -- Jump to the START of the next textobject
-      vim.keymap.set(modes, "]m", function() move.goto_next_start("@function.outer", "textobjects") end, { desc = "Next function start" })
-      vim.keymap.set(modes, "]c", function() move.goto_next_start("@class.outer", "textobjects") end, { desc = "Next class start" })
-      vim.keymap.set(modes, "]a", function() move.goto_next_start("@parameter.inner", "textobjects") end, { desc = "Next parameter start" })
+      nav("]m", move.goto_next_start, "@function.outer", "Next function start")
+      nav("]c", move.goto_next_start, "@class.outer", "Next class start")
+      nav("]a", move.goto_next_start, "@parameter.inner", "Next parameter start")
 
       -- Jump to the END of the next textobject
-      vim.keymap.set(modes, "]M", function() move.goto_next_end("@function.outer", "textobjects") end, { desc = "Next function end" })
-      vim.keymap.set(modes, "]C", function() move.goto_next_end("@class.outer", "textobjects") end, { desc = "Next class end" })
-      vim.keymap.set(modes, "]A", function() move.goto_next_end("@parameter.inner", "textobjects") end, { desc = "Next parameter end" })
+      nav("]M", move.goto_next_end, "@function.outer", "Next function end")
+      nav("]C", move.goto_next_end, "@class.outer", "Next class end")
+      nav("]A", move.goto_next_end, "@parameter.inner", "Next parameter end")
 
       -- Jump to the START of the previous textobject
-      vim.keymap.set(modes, "[m", function() move.goto_previous_start("@function.outer", "textobjects") end, { desc = "Previous function start" })
-      vim.keymap.set(modes, "[c", function() move.goto_previous_start("@class.outer", "textobjects") end, { desc = "Previous class start" })
-      vim.keymap.set(modes, "[a", function() move.goto_previous_start("@parameter.inner", "textobjects") end, { desc = "Previous parameter start" })
+      nav("[m", move.goto_previous_start, "@function.outer", "Previous function start")
+      nav("[c", move.goto_previous_start, "@class.outer", "Previous class start")
+      nav("[a", move.goto_previous_start, "@parameter.inner", "Previous parameter start")
 
       -- Jump to the END of the previous textobject
-      vim.keymap.set(modes, "[M", function() move.goto_previous_end("@function.outer", "textobjects") end, { desc = "Previous function end" })
-      vim.keymap.set(modes, "[C", function() move.goto_previous_end("@class.outer", "textobjects") end, { desc = "Previous class end" })
-      vim.keymap.set(modes, "[A", function() move.goto_previous_end("@parameter.inner", "textobjects") end, { desc = "Previous parameter end" })
+      nav("[M", move.goto_previous_end, "@function.outer", "Previous function end")
+      nav("[C", move.goto_previous_end, "@class.outer", "Previous class end")
+      nav("[A", move.goto_previous_end, "@parameter.inner", "Previous parameter end")
 
       -- =========================================================================
       -- SWAP (swap adjacent text objects)
