@@ -31,10 +31,15 @@ local function paste_image()
    if not basename then return end
 
    -- Capture note dir before paste so the template stays tied to this buffer
-   -- even if focus changes during download/copy.
-   img_clip_helpers._paste_note_dir = vim.fn.expand("%:p:h")
-   local ok, err = pcall(function() require("img-clip").paste_image({ file_name = basename }) end)
-   img_clip_helpers._paste_note_dir = nil
+   -- even if focus changes during download/copy. A per-call `template`
+   -- overrides the filetype one (img-clip checks call options first).
+   local note_dir = vim.fn.expand("%:p:h")
+   local ok, err = pcall(function()
+      require("img-clip").paste_image({
+         file_name = basename,
+         template = function(context) return img_clip_helpers.markdown_image_template(context, note_dir) end,
+      })
+   end)
    if not ok then vim.notify(tostring(err), vim.log.levels.ERROR) end
 end
 
