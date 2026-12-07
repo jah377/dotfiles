@@ -10,7 +10,7 @@
 
 return {
    "f-person/git-blame.nvim",
-   event = "VeryLazy",
+   -- No event: blame starts disabled, so `keys` loads the plugin on first use.
    opts = {
       enabled = false, -- start disabled, toggle with keymap
    },
